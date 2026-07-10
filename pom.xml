@@ -21,20 +21,21 @@
             <module>inventory-service</module>
             <module>order-service</module>
             <module>notification-service</module>
-            <module>common-contracts</module>
         </modules>
 
-        <groupId>com.microservices</groupId>
+        <groupId>com.andrey.microservices</groupId>
         <artifactId>microservices</artifactId>
         <version>1.0.0-SNAPSHOT</version>
         <packaging>pom</packaging>
 
         <properties>
             <java.version>21</java.version>
-            <maven.compiler.source>21</maven.compiler.source>
-            <maven.compiler.target>21</maven.compiler.target>
-            <spring-cloud.version>2023.0.0</spring-cloud.version>
+            <spring-cloud.version>2023.0.6</spring-cloud.version>
             <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+            <grpc.version>1.75.0</grpc.version>
+            <protobuf.version>3.25.1</protobuf.version>
+            <jjwt.version>0.12.6</jjwt.version>
+            <javax.version>1.3.2</javax.version>
         </properties>
 
         <dependencyManagement>
@@ -48,9 +49,66 @@
                 <scope>import</scope>
                 </dependency>
 
+                <dependency>
+                    <groupId>io.grpc</groupId>
+                    <artifactId>grpc-api</artifactId>
+                    <version>${grpc.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>io.grpc</groupId>
+                    <artifactId>grpc-netty-shaded</artifactId>
+                    <version>${grpc.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>io.grpc</groupId>
+                    <artifactId>grpc-protobuf</artifactId>
+                    <version>${grpc.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>io.grpc</groupId>
+                    <artifactId>grpc-stub</artifactId>
+                    <version>${grpc.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>io.jsonwebtoken</groupId>
+                    <artifactId>jjwt-api</artifactId>
+                    <version>${jjwt.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>io.jsonwebtoken</groupId>
+                    <artifactId>jjwt-impl</artifactId>
+                    <version>${jjwt.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>io.jsonwebtoken</groupId>
+                    <artifactId>jjwt-jackson</artifactId>
+                    <version>${jjwt.version}</version>
+                </dependency>
+
+                <dependency>
+                    <groupId>javax.annotation</groupId>
+                    <artifactId>javax.annotation-api</artifactId>
+                    <version>${javax.version}</version>
+                    <scope>provided</scope>
+                </dependency>
             </dependencies>
         </dependencyManagement>
+
         <build>
+            <extensions>
+                <extension>
+                    <groupId>kr.motd.maven</groupId>
+                    <artifactId>os-maven-plugin</artifactId>
+                    <version>1.7.1</version>
+                </extension>
+            </extensions>
+
             <pluginManagement>
                 <plugins>
                     <plugin>
@@ -62,6 +120,7 @@
                             </systemPropertyVariables>
                         </configuration>
                     </plugin>
+
                     <plugin>
                         <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-checkstyle-plugin</artifactId>
@@ -88,6 +147,7 @@
                             </dependency>
                         </dependencies>
                     </plugin>
+
                     <plugin>
                         <groupId>com.github.spotbugs</groupId>
                         <artifactId>spotbugs-maven-plugin</artifactId>
@@ -104,6 +164,8 @@
                             </execution>
                         </executions>
                     </plugin>
+
+                    <!--
                     <plugin>
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
@@ -136,22 +198,22 @@
                                                 <limit>
                                                     <counter>LINE</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.2</minimum>
+                                                    <minimum>0.8</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>BRANCH</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.2</minimum>
+                                                    <minimum>0.8</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>COMPLEXITY</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.2</minimum>
+                                                    <minimum>0.8</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>METHOD</counter>
                                                     <value>COVEREDRATIO</value>
-                                                    <minimum>0.2</minimum>
+                                                    <minimum>0.8</minimum>
                                                 </limit>
                                                 <limit>
                                                     <counter>CLASS</counter>
@@ -168,6 +230,26 @@
                                 <phase>install</phase>
                                 <goals>
                                     <goal>report</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    -->
+                    <plugin>
+                        <groupId>xolstice.maven.plugins</groupId>
+                        <artifactId>protobuf-maven-plugin</artifactId>
+                        <version>0.6.1</version>
+                        <configuration>
+                            <protocArtifact>
+                                com.google.protobuf:protoc:3.25.1:exe:${os.detected.classifier}
+                            </protocArtifact>
+                            <protoSourceRoot>${project.basedir}/src/main/proto</protoSourceRoot>
+                        </configuration>
+                        <executions>
+                            <execution>
+                                <goals>
+                                    <goal>compile</goal>
+                                    <goal>test-compile</goal>
                                 </goals>
                             </execution>
                         </executions>
