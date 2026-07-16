@@ -27,7 +27,6 @@ spec:
       {{- end }}
       securityContext:
         {{- toYaml . | nindent 8 }}
-      {{- end }}
       containers:
         - name: {{ .Chart.Name }}
           {{- with .Values.securityContext }}
