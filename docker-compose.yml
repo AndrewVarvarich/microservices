@@ -12,32 +12,32 @@ services:
     ports:
       - "8081:8100"
 
-  user-service:
-    build:
-      context: ./user-service
-    ports:
-      - "8082:8110"
-
-  product-service:
-    build:
-      context: ./product-service
-    ports:
-      - "8083:8120"
-
   inventory-service:
     build:
       context: ./inventory-service
     ports:
-      - "8084:8130"
+      - "8082:8110"
+
+  notification-service:
+    build:
+      context: ./notification-service
+    ports:
+      - "8083:8120"
 
   order-service:
     build:
       context: ./order-service
     ports:
+      - "8084:8130"
+
+  product-service:
+    build:
+      context: ./product-service
+    ports:
       - "8085:8140"
 
-  notification-service:
+  user-service:
     build:
-      context: ./notification-service
+      context: ./user-service
     ports:
       - "8086:8150"
