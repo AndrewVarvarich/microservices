@@ -1,0 +1,43 @@
+services:
+
+  api-gateway:
+    build:
+      context: ./api-gateway
+    ports:
+      - "8080:8090"
+
+  auth-service:
+    build:
+      context: ./auth-service
+    ports:
+      - "8081:8100"
+
+  inventory-service:
+    build:
+      context: ./inventory-service
+    ports:
+      - "8082:8110"
+
+  notification-service:
+    build:
+      context: ./notification-service
+    ports:
+      - "8083:8120"
+
+  order-service:
+    build:
+      context: ./order-service
+    ports:
+      - "8084:8130"
+
+  product-service:
+    build:
+      context: ./product-service
+    ports:
+      - "8085:8140"
+
+  user-service:
+    build:
+      context: ./user-service
+    ports:
+      - "8086:8150"

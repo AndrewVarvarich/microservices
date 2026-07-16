@@ -1,0 +1,46 @@
+# This workflow will build a Java project with Maven, and cache/restore any dependencies to improve the workflow execution time
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-java-with-maven
+
+# This workflow uses actions that are not certified by GitHub.
+# They are provided by a third-party and are governed by
+# separate terms of service, privacy policy, and support
+# documentation.
+
+name: Java CI with Maven
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v4
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+
+    - name: Build with Maven
+      run: ./mvnw -B verify
+
+    - name: Setup Helm
+      uses: azure/setup-helm@v4
+
+    - name: Helm lint
+      run: |
+        helm lint ./helm/api-gateway
+        helm lint ./helm/auth-service
+        helm lint ./helm/inventory-service
+        helm lint ./helm/notification-service
+        helm lint ./helm/order-service
+        helm lint ./helm/product-service
+        helm lint ./helm/user-service
