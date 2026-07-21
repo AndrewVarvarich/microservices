@@ -6,3 +6,8 @@ management:
     web:
       exposure:
         include: health,info
+
+spring:
+  data:
+    mongodb:
+      uri: "mongodb://localhost:27017/product"

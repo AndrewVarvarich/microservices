@@ -2,13 +2,10 @@ package com.andrey.microservices.productservice;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.data.mongodb.config.EnableMongoAuditing;
 
-@SpringBootApplication(exclude = {
-        org.springframework.boot.autoconfigure.mongo.MongoAutoConfiguration.class,
-        org.springframework.boot.autoconfigure.data.mongo.MongoDataAutoConfiguration.class,
-        org.springframework.boot.autoconfigure.mongo.MongoReactiveAutoConfiguration.class,
-        org.springframework.boot.autoconfigure.data.mongo.MongoReactiveDataAutoConfiguration.class
-})
+@SpringBootApplication
+@EnableMongoAuditing
 public class ProductServiceApp {
 
     public static void main(String[] args) {
