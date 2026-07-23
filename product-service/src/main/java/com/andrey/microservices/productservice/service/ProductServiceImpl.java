@@ -7,15 +7,18 @@ import com.andrey.microservices.productservice.exception.NotFoundException;
 import com.andrey.microservices.productservice.mapper.ProductMapper;
 import com.andrey.microservices.productservice.model.Product;
 import com.andrey.microservices.productservice.reposiroty.ProductRepo;
-import lombok.RequiredArgsConstructor;
+import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
-@RequiredArgsConstructor
+@AllArgsConstructor
 @Slf4j
 public class ProductServiceImpl implements ProductService{
 
@@ -26,13 +29,25 @@ public class ProductServiceImpl implements ProductService{
     public ProductResponse saveProduct(CreateProductRequest product) {
         Product newProduct = mapper.toProduct(product);
         newProduct.setId(UUID.randomUUID().toString());
-        Product save = repo.save(newProduct);
-        return mapper.toProductResponse(save);
+
+        Product saved = repo.save(newProduct);
+        log.info("Saved product from DB: {}", saved);
+
+        ProductResponse response = mapper.toProductResponse(saved);
+        log.info("Response after mapping: {}", response);
+
+        return response;
     }
 
     @Override
-    public List<ProductResponse> getAllProducts() {
-        return mapper.toProductResponseList(repo.findAll());
+    public List<ProductResponse> getAllProducts(int from, int size) {
+        Pageable pageable = PageRequest.of(from / size, size);
+
+        log.info("Get all products with pagination from={}, size={}", from, size);
+
+        Page<Product> productPage = repo.findAll(pageable);
+
+        return mapper.toProductResponseList(productPage.getContent());
     }
 
     @Override

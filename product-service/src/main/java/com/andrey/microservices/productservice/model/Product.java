@@ -11,8 +11,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.time.LocalDateTime;
 
 @Document(collection = "products")
-@Getter
-@Setter
 @Data
 @Builder
 @NoArgsConstructor

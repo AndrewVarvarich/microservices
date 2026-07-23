@@ -10,7 +10,7 @@ public interface ProductService {
 
     ProductResponse saveProduct(CreateProductRequest product);
 
-    List<ProductResponse> getAllProducts();
+    List<ProductResponse> getAllProducts(int from, int size);
 
     ProductResponse getProductById(String id);
 

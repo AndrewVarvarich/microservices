@@ -1,9 +1,14 @@
 package com.andrey.microservices.productservice.dto.response;
 
 import com.andrey.microservices.productservice.model.ProductCategory;
+import lombok.*;
 
 import java.time.LocalDateTime;
 
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class ProductResponse {
 
     private String id;
