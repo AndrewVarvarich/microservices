@@ -15,7 +15,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.UUID;
 
 @Service
 @AllArgsConstructor
@@ -28,7 +27,6 @@ public class ProductServiceImpl implements ProductService{
     @Override
     public ProductResponse saveProduct(CreateProductRequest product) {
         Product newProduct = mapper.toProduct(product);
-        newProduct.setId(UUID.randomUUID().toString());
 
         Product saved = repo.save(newProduct);
         log.info("Saved product from DB: {}", saved);

@@ -10,17 +10,17 @@ import lombok.Data;
 @Data
 public class CreateProductRequest {
 
-    @NotBlank
+    @NotBlank(message = "Name must not be blank")
     private String name;
-    @NotBlank
+    @NotBlank(message = "Description must not be blank")
     @Size(min = 1, max = 350)
     private String description;
-    @NotNull
-    @PositiveOrZero
+    @NotNull(message = "Price must not be null")
+    @PositiveOrZero(message = "Price must be positive or zero")
     private Integer price;
-    @NotBlank
+    @NotBlank(message = "Sku must not be blank")
     private String sku;
-    @NotNull
+    @NotNull(message = "Category must not be null")
     private ProductCategory category;
 
 }
