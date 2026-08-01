@@ -72,6 +72,9 @@ public class ProductServiceImpl implements ProductService{
 
     @Override
     public void deleteProduct(String id) {
+        Product existProduct = repo.findById(id).orElseThrow(() -> new NotFoundException(String.format("Product " +
+                "with id %s not found", id)));
+
         repo.deleteById(id);
     }
 }

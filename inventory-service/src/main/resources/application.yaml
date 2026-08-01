@@ -1,3 +1,20 @@
 server:
   port: 8110
 
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/inventory_service?charSet=UTF-8
+    username: dbuser
+    password: 11111
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+    show-sql: true
+
+    properties:
+      hibernate:
+        format-sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect

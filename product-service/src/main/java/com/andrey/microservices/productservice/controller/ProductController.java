@@ -31,7 +31,7 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ProductResponse getProductById (@PathVariable String id) {
-        log.info("Request to get product with id={}", id);
+        log.info("Request to get product with id: {}", id);
         return productService.getProductById(id);
     }
 
