@@ -1,13 +1,19 @@
 server:
-  port: 8140
+  port: 8085
+
+spring:
+  data:
+    mongodb:
+      host: mongodb
+      port: 27017
+      database: product_db
+      username: admin
+      password: password
+      authentication-database: admin
+
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
-
-spring:
-  data:
-    mongodb:
-      uri: "mongodb://localhost:27017/product-service"

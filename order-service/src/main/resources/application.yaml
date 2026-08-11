@@ -1,6 +1,5 @@
 server:
-  port: 8130
-
+  port: 8084
 management:
   endpoints:
     web:
