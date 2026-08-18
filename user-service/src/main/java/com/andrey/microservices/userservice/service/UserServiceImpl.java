@@ -1,6 +1,6 @@
 package com.andrey.microservices.userservice.service;
 
-import com.andrey.microservices.userservice.dto.request.CreateUserRequest;
+import com.andrey.microservices.events.UserCreated;
 import com.andrey.microservices.userservice.dto.request.UpdateUserRequest;
 import com.andrey.microservices.userservice.dto.request.UpdateUserRoleRequest;
 import com.andrey.microservices.userservice.dto.response.UserResponse;
@@ -12,8 +12,8 @@ import com.andrey.microservices.userservice.model.UserRole;
 import com.andrey.microservices.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,26 +25,6 @@ public class UserServiceImpl implements UserService{
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
-    private final PasswordEncoder passwordEncoder;
-
-    @Override
-    public UserResponse createUser(CreateUserRequest newUser) {
-        boolean  isAvailable = userRepository.existsByEmail(newUser.getEmail());
-        if (isAvailable) {
-            throw new BadRequestException("this email is already exists");
-        }
-
-        User user = User.builder()
-                .email(newUser.getEmail())
-                .password(passwordEncoder.encode(newUser.getPassword()))
-                .userRole(UserRole.USER)
-                .build();
-
-        userRepository.save(user);
-        log.info("Saved user with id: {}", user.getId());
-
-        return userMapper.toUserResponse(user);
-    }
 
     @Override
     public List<UserResponse> getAllUsers() {
@@ -81,11 +61,6 @@ public class UserServiceImpl implements UserService{
 
         userMapper.updateEntityFromDto(updateUser, existUser);
 
-        if (updateUser.getPassword() != null) {
-            existUser.setPassword(
-                    passwordEncoder.encode(updateUser.getPassword())
-            );
-        }
 
         User savedUser = userRepository.save(existUser);
 
@@ -106,6 +81,29 @@ public class UserServiceImpl implements UserService{
         User savedUser = userRepository.save(user);
 
         return userMapper.toUserResponse(savedUser);
+    }
+
+    @Override
+    @Transactional
+    public void createFromEvent(UserCreated event) {
+
+        UUID userId = UUID.fromString(event.getUserId().toString());
+        String email = event.getEmail().toString();
+
+        if (userRepository.existsById(userId)) {
+            log.info("User {} already exists, skipping UserCreated event", userId);
+            return;
+        }
+
+        User user = User.builder()
+                .id(userId)
+                .email(email)
+                .userRole(UserRole.USER)
+                .build();
+
+        userRepository.save(user);
+
+        log.info("Created user from Kafka event: {}", userId);
     }
 
     @Override

@@ -1,6 +1,5 @@
 package com.andrey.microservices.userservice.controller;
 
-import com.andrey.microservices.userservice.dto.request.CreateUserRequest;
 import com.andrey.microservices.userservice.dto.request.UpdateUserRequest;
 import com.andrey.microservices.userservice.dto.request.UpdateUserRoleRequest;
 import com.andrey.microservices.userservice.dto.response.UserResponse;
@@ -25,15 +24,6 @@ public class UserController {
 
     private final UserService userService;
 
-    @PostMapping
-    public UserResponse registerUser(
-            @Valid @RequestBody CreateUserRequest newUser) {
-
-        log.info("Request to create user");
-
-        return  userService.createUser(newUser);
-    }
-
     @GetMapping
     public List<UserResponse> getAllUsers() {
 
@@ -50,9 +40,9 @@ public class UserController {
         return userService.getUserById(uuid);
     }
 
-    @GetMapping("/by-email")
+    @GetMapping("/by-email/{email}")
     public UserResponse getUserByEmail(
-            @RequestParam
+            @PathVariable
             @NotBlank(message = "Email is required")
             @Email(message = "Invalid email format")
             String email) {

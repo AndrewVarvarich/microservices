@@ -8,6 +8,7 @@ import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,12 +37,14 @@ public class ProductController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
     public ProductResponse createProduct (@RequestBody @Validated CreateProductRequest newProduct) {
         log.info("Request to create product: {}", newProduct);
         return productService.saveProduct(newProduct);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('MANAGER') or hasRole('ADMIN')")
     public ProductResponse updateProduct (@RequestBody @Validated UpdateProductRequest updateProduct,
                                           @PathVariable String id) {
         log.info("Request to update product by id = {}", id);
@@ -49,6 +52,7 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteProduct (@PathVariable String id) {
         log.info("Request to delete product by id = {}", id);
         productService.deleteProduct(id);

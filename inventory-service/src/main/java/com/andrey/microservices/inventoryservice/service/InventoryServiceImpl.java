@@ -3,22 +3,25 @@ package com.andrey.microservices.inventoryservice.service;
 import com.andrey.microservices.inventoryservice.dto.request.CreateInventoryRequest;
 import com.andrey.microservices.inventoryservice.dto.request.UpdateInventoryRequest;
 import com.andrey.microservices.inventoryservice.dto.response.InventoryResponse;
+import com.andrey.microservices.inventoryservice.dto.response.ReserveResult;
+import com.andrey.microservices.inventoryservice.dto.response.ReserveStatus;
 import com.andrey.microservices.inventoryservice.exception.NotFoundException;
 import com.andrey.microservices.inventoryservice.mapper.InventoryMapper;
 import com.andrey.microservices.inventoryservice.model.Inventory;
 import com.andrey.microservices.inventoryservice.repository.InventoryRepository;
-import lombok.AllArgsConstructor;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 
 @Service
-@AllArgsConstructor
+@RequiredArgsConstructor
 @Slf4j
 public class InventoryServiceImpl implements InventoryService {
 
@@ -76,5 +79,32 @@ public class InventoryServiceImpl implements InventoryService {
                 "Inventory with id %s not found", id)));
 
         repository.deleteById(id);
+    }
+
+    @Override
+    @Transactional
+    public ReserveResult reserve(String productId, int quantity) {
+
+        Inventory inventory = repository.findByProductId(productId).orElseThrow(() -> new NotFoundException(
+                String.format("Inventory for product %s not found", productId)));
+
+        if (quantity <= 0){
+            throw new IllegalArgumentException("Quantity must be greater than zero");
+        }
+
+        if (quantity > inventory.getAvailableQuantity()) {
+            return new ReserveResult(
+                    ReserveStatus.INSUFFICIENT_STOCK,
+                    0
+            );
+        }
+
+        inventory.setReservedQuantity(inventory.getReservedQuantity() + quantity);
+        inventory.setAvailableQuantity(inventory.getAvailableQuantity() - quantity);
+
+        return new ReserveResult(
+                ReserveStatus.RESERVED,
+                quantity
+        );
     }
 }

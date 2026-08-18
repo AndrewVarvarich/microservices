@@ -2,6 +2,11 @@ server:
   port: 8080
 
 spring:
+  data:
+    redis:
+      host: redis
+      port: 6379
+
   cloud:
     gateway:
       routes:
@@ -9,6 +14,11 @@ spring:
           uri: http://auth-service:8081
           predicates:
             - Path=/auth/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "#{@authRateLimiter}"
+                key-resolver: "#{@ipKeyResolver}"
         - id: order-service-route
           uri: http://order-service:8084
           predicates:
@@ -17,6 +27,11 @@ spring:
           uri: http://product-service:8085
           predicates:
             - Path=/products/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "#{@productRateLimiter}"
+                key-resolver: "#{@ipKeyResolver}"
         - id: user-service-route
           uri: http://user-service:8086
           predicates:

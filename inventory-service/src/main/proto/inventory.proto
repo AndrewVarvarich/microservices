@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package inventory_service;
+
+service InventoryService {
+  rpc reserve (ReserveRequest) returns (ReserveResponse);
+}
+
+message ReserveRequest {
+  string productId = 1;
+  int32 quantity = 2;
+}
+
+message ReserveResponse {
+  ReserveStatus status = 1;
+  int32  reservedQuantity = 2;
+}
+
+enum ReserveStatus {
+  RESERVE_STATUS_UNSPECIFIED = 0;
+  RESERVED = 1;
+  INSUFFICIENT_STOCK = 2;
+}
