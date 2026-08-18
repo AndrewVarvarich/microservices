@@ -1,8 +1,53 @@
 server:
-  port: 8090
+  port: 8080
+
+spring:
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service-route
+          uri: http://auth-service:8081
+          predicates:
+            - Path=/auth/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "#{@authRateLimiter}"
+                key-resolver: "#{@ipKeyResolver}"
+        - id: order-service-route
+          uri: http://order-service:8084
+          predicates:
+            - Path=/orders/**
+        - id: product-service-route
+          uri: http://product-service:8085
+          predicates:
+            - Path=/products/**
+          filters:
+            - name: RequestRateLimiter
+              args:
+                rate-limiter: "#{@productRateLimiter}"
+                key-resolver: "#{@ipKeyResolver}"
+        - id: user-service-route
+          uri: http://user-service:8086
+          predicates:
+            - Path=/users/**
+
+
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.cloud.gateway.route.RouteDefinitionLocator: DEBUG
+    reactor.netty.http.client: DEBUG
+    reactor.netty.http.server: DEBUG

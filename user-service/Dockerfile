@@ -1,5 +1,15 @@
-FROM eclipse-temurin:21-jre-jammy
+FROM maven:3.9-eclipse-temurin-21 AS build
+
 WORKDIR /app
-ARG JAR_FILE=target/*.jar
-COPY ${JAR_FILE} app.jar
+
+COPY . .
+
+RUN mvn -pl user-service -am clean package -DskipTests
+
+FROM eclipse-temurin:21-jre-jammy
+
+WORKDIR /app
+
+COPY --from=build /app/user-service/target/*.jar app.jar
+
 ENTRYPOINT ["java", "-jar", "app.jar"]

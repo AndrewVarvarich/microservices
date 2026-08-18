@@ -1,0 +1,18 @@
+{
+  "type": "record",
+  "name": "UserCreated",
+  "namespace": "com.andrey.microservices.events",
+  "doc": "Schema for user created event",
+  "fields": [
+    {
+      "name": "userId",
+      "type": "string",
+      "doc": "The unique ID of the user."
+    },
+    {
+      "name": "email",
+      "type": "string",
+      "doc": "The email of the user."
+    }
+  ]
+}
